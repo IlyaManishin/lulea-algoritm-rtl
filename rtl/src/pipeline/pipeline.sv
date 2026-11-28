@@ -45,6 +45,20 @@ module pipeline
     );
 
     // =========================================================================
+    //  L1 TO L2
+    // =========================================================================
+
+    logic          l1_valid_r;
+    ipv4_parts_t   l1_ip_r;
+    l2_word_addr_t l1_ptr_r;
+
+    always_ff @(posedge ref_clk) begin
+        l1_valid_r <= !rst && l1_valid;
+        l1_ip_r    <= l1_ip;
+        l1_ptr_r   <= l1_ptr;
+    end
+
+    // =========================================================================
     //  L2
     // =========================================================================
 
@@ -58,9 +72,9 @@ module pipeline
         .clk(ref_clk),
         .rst(rst),
 
-        .valid_in(l1_valid),
-        .ip(l1_ip),
-        .ptr(l1_ptr),
+        .valid_in(l1_valid_r),
+        .ip(l1_ip_r),
+        .ptr(l1_ptr_r),
         .valid(l2_valid),
         .ip_out(l2_ip),
         .ptr_out(l2_ptr),
@@ -70,6 +84,20 @@ module pipeline
         .cache_req(cache.l2_req),
         .cache_rsp(cache.l2_rsp)
     );
+
+    // =========================================================================
+    //  L2 TO L3
+    // =========================================================================
+
+    logic        l2_valid_r;
+    ipv4_parts_t l2_ip_r;
+    l3_pc_idx_t  l2_ptr_r;
+
+    always_ff @(posedge ref_clk) begin
+        l2_valid_r <= !rst && l2_valid;
+        l2_ip_r    <= l2_ip;
+        l2_ptr_r   <= l2_ptr;
+    end
 
     // =========================================================================
     //  L3
@@ -83,9 +111,9 @@ module pipeline
         .clk(ref_clk),
         .rst(rst),
 
-        .valid_in(l2_valid),
-        .ip(l2_ip),
-        .ptr(l2_ptr),
+        .valid_in(l2_valid_r),
+        .ip(l2_ip_r),
+        .ptr(l2_ptr_r),
         .valid(l3_valid),
         .ip_out(l3_ip),
         .payload(l3_payload),
@@ -104,20 +132,23 @@ module pipeline
         port_t       payload;
     } result_t;
 
-    result_t l2_bypass_st1, l2_bypass_st2, l2_bypass_st3, l2_bypass_st4;
-    result_t l3_bypass_st1, l3_bypass_st2, l3_bypass_st3, l3_bypass_st4;
+    result_t l2_bypass_st1, l2_bypass_st2, l2_bypass_st3, l2_bypass_st4, l2_bypass_st5;
+    result_t l3_bypass_st1, l3_bypass_st2, l3_bypass_st3, l3_bypass_st4, l3_bypass_st5;
 
-    // Keep result ip-port pair until it reach end of pipeline
+    // Keep each IP and port pair aligned with lookups that visit all levels.
+    // Each bypass covers one inter-level register and the next level's four stages.
     always_ff @(posedge ref_clk) begin
         if (rst) begin
             l2_bypass_st1.valid <= 1'b0;
             l2_bypass_st2.valid <= 1'b0;
             l2_bypass_st3.valid <= 1'b0;
             l2_bypass_st4.valid <= 1'b0;
+            l2_bypass_st5.valid <= 1'b0;
             l3_bypass_st1.valid <= 1'b0;
             l3_bypass_st2.valid <= 1'b0;
             l3_bypass_st3.valid <= 1'b0;
             l3_bypass_st4.valid <= 1'b0;
+            l3_bypass_st5.valid <= 1'b0;
         end else begin
             l2_bypass_st1 <= '{
                 valid: l1_port_valid,
@@ -127,8 +158,9 @@ module pipeline
             l2_bypass_st2 <= l2_bypass_st1;
             l2_bypass_st3 <= l2_bypass_st2;
             l2_bypass_st4 <= l2_bypass_st3;
+            l2_bypass_st5 <= l2_bypass_st4;
 
-            l3_bypass_st1 <= l2_bypass_st4.valid ? l2_bypass_st4 : '{
+            l3_bypass_st1 <= l2_bypass_st5.valid ? l2_bypass_st5 : '{
                 valid: l2_port_valid,
                 ip: l2_ip,
                 payload: l2_port
@@ -136,6 +168,7 @@ module pipeline
             l3_bypass_st2 <= l3_bypass_st1;
             l3_bypass_st3 <= l3_bypass_st2;
             l3_bypass_st4 <= l3_bypass_st3;
+            l3_bypass_st5 <= l3_bypass_st4;
         end
     end
 
@@ -143,8 +176,8 @@ module pipeline
     //  OUTPUT
     // =========================================================================
 
-    assign valid = l3_bypass_st4.valid || l3_valid;
-    assign ip_out = ipv4_t'(l3_bypass_st4.valid ? l3_bypass_st4.ip : l3_ip);
-    assign payload = l3_bypass_st4.valid ? l3_bypass_st4.payload : l3_payload;
+    assign valid = l3_bypass_st5.valid || l3_valid;
+    assign ip_out = ipv4_t'(l3_bypass_st5.valid ? l3_bypass_st5.ip : l3_ip);
+    assign payload = l3_bypass_st5.valid ? l3_bypass_st5.payload : l3_payload;
 
 endmodule
