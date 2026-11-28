@@ -137,6 +137,7 @@ module pipeline
 
     // Keep each IP and port pair aligned with lookups that visit all levels.
     // Each bypass covers one inter-level register and the next level's four stages.
+    // It will be replaced by common fifo for levels
     always_ff @(posedge ref_clk) begin
         if (rst) begin
             l2_bypass_st1.valid <= 1'b0;
