@@ -13,7 +13,7 @@ module lulea_seq_addr
     input  logic                        rst,
     input  logic                        valid_in,
     input  ipv4_parts_t                 ip,
-    input  pc_bit_pos_t                 bit_pos,
+    input  pop_bit_pos_t                bit_pos,
     input  logic [POP_WORD_WIDTH-1:0]   pop_word,
     input  logic [CHUNK_WORD_WIDTH-1:0] chunk_sum,
 
@@ -23,21 +23,21 @@ module lulea_seq_addr
 );
     typedef logic [SEQ_ADDR_WIDTH-1:0] seq_addr_t;
 
-    popcount_half_t              offset_left, offset_left_r;
-    popcount_half_t              offset_right, offset_right_r;
+    pop_count_half_t             offset_left, offset_left_r;
+    pop_count_half_t             offset_right, offset_right_r;
     popcount_t                   offset;
     logic [CHUNK_WORD_WIDTH-1:0] chunk_sum_s1, chunk_sum_s2;
     logic                        valid_s1, valid_s2;
     ipv4_parts_t                 ip_s1, ip_s2;
 
-    popcount_mask_t mask;
-    popcount_mask_t masked_word_r;
+    pop_mask_t mask;
+    pop_mask_t masked_word_r;
 
     // =========================================================================
     //  POPCOUNT
     // =========================================================================
 
-    assign mask = '1 >> (PC_BIT_POS_MAX - int'(bit_pos));
+    assign mask = '1 >> (POP_BIT_POS_MAX - int'(bit_pos));
 
     logic [POP_WORD_HALF_WIDTH-1:0] masked_left, masked_right;
     

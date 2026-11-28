@@ -10,7 +10,7 @@ module l3
     input  logic        rst,
     input  logic        valid_in,
     input  ipv4_parts_t ip,
-    input  l3_pc_idx_t  ptr,
+    input  l3_pop_idx_t ptr,
 
     // -----Pipeline result-----------
     output logic        valid,

@@ -1,0 +1,1 @@
+- [x] Standardize the naming of RTL constants with the POP*, PC*, and POPCOUNT* prefixes in lulea_config.svh and update their references.

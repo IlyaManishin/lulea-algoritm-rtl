@@ -21,14 +21,14 @@ package lulea_config;
     localparam int unsigned CHUNK_WORD_WIDTH = 18;
 
     // ------------------- BIT POSITION AND POPCOUNT -------------------
-    localparam int unsigned PC_BIT_POS_WIDTH = $clog2(POP_WORD_WIDTH);
-    localparam int unsigned PC_BIT_POS_MAX = POP_WORD_WIDTH - 1;
-    localparam int unsigned POPCOUNT_WIDTH = $clog2(POP_WORD_WIDTH + 1);
+    localparam int unsigned POP_BIT_POS_WIDTH = $clog2(POP_WORD_WIDTH);
+    localparam int unsigned POP_BIT_POS_MAX = POP_WORD_WIDTH - 1;
+    localparam int unsigned POP_COUNT_WIDTH = $clog2(POP_WORD_WIDTH + 1);
 
     // ------------------- IP FIELD WIDTHS -------------------
-    localparam int unsigned L1_IP_CHUNK_IDX_WIDTH = L1_IP_WIDTH - PC_BIT_POS_WIDTH;
+    localparam int unsigned L1_IP_CHUNK_IDX_WIDTH = L1_IP_WIDTH - POP_BIT_POS_WIDTH;
     localparam int unsigned L2_IP_BIT_POS_WIDTH = L2_IP_WIDTH;
-    localparam int unsigned L3_IP_CHUNK_IDX_WIDTH = L3_IP_WIDTH - PC_BIT_POS_WIDTH;
+    localparam int unsigned L3_IP_CHUNK_IDX_WIDTH = L3_IP_WIDTH - POP_BIT_POS_WIDTH;
 
     // =========================================================================
     //  L1 level  (18 bits: /1 -> /18)
@@ -71,8 +71,8 @@ package lulea_config;
     localparam int unsigned L2_SEQ_DEPTH = L2_SEQ_SIZE_BITS / L2_SEQ_WORD_WIDTH;
 
     // ------------------- RAM ADDR -------------------
-    localparam int unsigned L2_PC_IDX_WIDTH = $clog2(L2_POP_DEPTH);
-    localparam int unsigned L2_WORD_ADDR_WIDTH = L2_PC_IDX_WIDTH;
+    localparam int unsigned L2_POP_IDX_WIDTH = $clog2(L2_POP_DEPTH);
+    localparam int unsigned L2_WORD_ADDR_WIDTH = L2_POP_IDX_WIDTH;
     localparam int unsigned L2_SEQ_ADDR_WIDTH = $clog2(L2_SEQ_DEPTH);
 
     // =========================================================================
@@ -94,7 +94,7 @@ package lulea_config;
 
     // ------------------- RAM ADDR -------------------
     localparam int unsigned L3_WORD_ADDR_WIDTH = $clog2(L3_POP_DEPTH);
-    localparam int unsigned L3_PC_IDX_WIDTH = L3_WORD_ADDR_WIDTH - L3_IP_CHUNK_IDX_WIDTH;
+    localparam int unsigned L3_POP_IDX_WIDTH = L3_WORD_ADDR_WIDTH - L3_IP_CHUNK_IDX_WIDTH;
     localparam int unsigned L3_CHUNK_ADDR_WIDTH = $clog2(L3_CHUNK_DEPTH);
     localparam int unsigned L3_SEQ_ADDR_WIDTH = $clog2(L3_SEQ_DEPTH);
 endpackage

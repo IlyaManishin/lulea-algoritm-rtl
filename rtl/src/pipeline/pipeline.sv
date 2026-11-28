@@ -64,7 +64,7 @@ module pipeline
 
     logic        l2_valid;
     ipv4_parts_t l2_ip;
-    l3_pc_idx_t  l2_ptr;
+    l3_pop_idx_t l2_ptr;
     logic        l2_port_valid;
     port_t       l2_port;
 
@@ -91,7 +91,7 @@ module pipeline
 
     logic        l2_valid_r;
     ipv4_parts_t l2_ip_r;
-    l3_pc_idx_t  l2_ptr_r;
+    l3_pop_idx_t l2_ptr_r;
 
     always_ff @(posedge ref_clk) begin
         l2_valid_r <= !rst && l2_valid;

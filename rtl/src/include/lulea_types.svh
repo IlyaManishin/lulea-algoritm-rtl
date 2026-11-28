@@ -12,11 +12,11 @@ package lulea_types;
 
     typedef logic [IP_WIDTH-1:0]          ipv4_t;
     typedef logic [PORT_WIDTH-1:0]        port_t;
-    typedef logic [PC_BIT_POS_WIDTH-1:0]  pc_bit_pos_t;
-    typedef logic [POPCOUNT_WIDTH-1:0]    popcount_t;
-    typedef logic [POPCOUNT_WIDTH-2:0]    popcount_half_t;
+    typedef logic [POP_BIT_POS_WIDTH-1:0] pop_bit_pos_t;
+    typedef logic [POP_COUNT_WIDTH-1:0]   popcount_t;
+    typedef logic [POP_COUNT_WIDTH-2:0]   pop_count_half_t;
 
-    typedef logic [POP_WORD_WIDTH-1:0]    popcount_mask_t;
+    typedef logic [POP_WORD_WIDTH-1:0]    pop_mask_t;
 
     // =========================================================================
     //  IPv4 ADDRESS FIELDS
@@ -24,7 +24,7 @@ package lulea_types;
 
     typedef struct packed {
         logic [L1_IP_CHUNK_IDX_WIDTH-1:0] chunk_idx;
-        pc_bit_pos_t                      bit_pos;
+        pop_bit_pos_t                     bit_pos;
     } l1_ip_t;
 
     typedef struct packed {
@@ -33,7 +33,7 @@ package lulea_types;
 
     typedef struct packed {
         logic [L3_IP_CHUNK_IDX_WIDTH-1:0] chunk_idx;
-        pc_bit_pos_t                      bit_pos;
+        pop_bit_pos_t                     bit_pos;
     } l3_ip_t;
 
     typedef struct packed {
@@ -77,7 +77,7 @@ package lulea_types;
     typedef logic [L3_WORD_ADDR_WIDTH-1:0]  l3_word_addr_t;
     typedef logic [L3_SEQ_ADDR_WIDTH-1:0]   l3_seq_addr_t;
     typedef logic [L3_CHUNK_ADDR_WIDTH-1:0] l3_chunk_addr_t;
-    typedef logic [L3_PC_IDX_WIDTH-1:0]     l3_pc_idx_t;
+    typedef logic [L3_POP_IDX_WIDTH-1:0]    l3_pop_idx_t;
 endpackage
 
 `endif

@@ -15,7 +15,7 @@ module l2
     // -----Next level data-----------
     output logic          valid,
     output ipv4_parts_t   ip_out,
-    output l3_pc_idx_t    ptr_out,
+    output l3_pop_idx_t   ptr_out,
 
     // -----Pipeline early data-------
     output logic          port_valid,
@@ -70,7 +70,7 @@ module l2
     logic seq_is_ptr;
 
     assign seq_is_ptr = cache_rsp.seq_dout[L2_PAYLOAD_WIDTH];
-    assign ptr_out = l3_pc_idx_t'(cache_rsp.seq_dout);
+    assign ptr_out = l3_pop_idx_t'(cache_rsp.seq_dout);
     assign port_valid = valid_seq && !seq_is_ptr;
     assign port_out = port_t'(cache_rsp.seq_dout);
 
