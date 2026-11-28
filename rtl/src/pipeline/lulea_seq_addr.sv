@@ -22,13 +22,14 @@ module lulea_seq_addr
     output logic [SEQ_ADDR_WIDTH-1:0]   seq_addr
 );
     typedef logic [SEQ_ADDR_WIDTH-1:0] seq_addr_t;
+    typedef logic [CHUNK_WORD_WIDTH-1:0] chunk_sum_t;
 
-    pop_count_half_t             offset_left, offset_left_r;
-    pop_count_half_t             offset_right, offset_right_r;
-    popcount_t                   offset;
-    logic [CHUNK_WORD_WIDTH-1:0] chunk_sum_s1, chunk_sum_s2;
-    logic                        valid_s1, valid_s2;
-    ipv4_parts_t                 ip_s1, ip_s2;
+    pop_count_half_t offset_left, offset_left_r;
+    pop_count_half_t offset_right, offset_right_r;
+    popcount_t       offset;
+    chunk_sum_t      chunk_sum_s1, chunk_sum_s2;
+    logic            valid_s1, valid_s2;
+    ipv4_parts_t     ip_s1, ip_s2;
 
     pop_mask_t mask;
     pop_mask_t masked_word_r;
