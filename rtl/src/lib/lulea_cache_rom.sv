@@ -9,15 +9,20 @@ module lulea_cache_rom #(
     localparam int unsigned ADDR_WIDTH = (DEPTH > 1) ? $clog2(DEPTH) : 1
 ) (
     input  logic                  clk,
-    input  logic                  en,
-    input  logic [ADDR_WIDTH-1:0] addr,
-    output logic [WORD_WIDTH-1:0] dout
+    input  logic                  en1,
+    input  logic [ADDR_WIDTH-1:0] addr1,
+    output logic [WORD_WIDTH-1:0] dout1,
+
+    input  logic                  en2,
+    input  logic [ADDR_WIDTH-1:0] addr2,
+    output logic [WORD_WIDTH-1:0] dout2
 );
     if (WORD_WIDTH == 0 || DEPTH == 0 || SIZE_BITS % WORD_WIDTH != 0) begin : g_invalid_size
         initial $fatal(1, "lulea_cache_rom: SIZE_BITS must hold a positive whole number of words");
     end
 
-    (* ram_style = "block", ram_decomp = "area" *) logic [WORD_WIDTH-1:0] rom [0:DEPTH-1];
+    (* ram_style = "block" *) logic [WORD_WIDTH-1:0] rom [0:DEPTH-1];
+
 
     initial begin
         if (INIT_FILE != "") begin
@@ -30,7 +35,12 @@ module lulea_cache_rom #(
     end
 
     always_ff @(posedge clk) begin
-        if (en)
-            dout <= rom[addr];
+        if (en1)
+            dout1 <= rom[addr1];
+    end
+
+    always_ff @(posedge clk) begin
+        if (en2)
+            dout2 <= rom[addr2];
     end
 endmodule
