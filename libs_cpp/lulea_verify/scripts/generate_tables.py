@@ -21,10 +21,11 @@ REPO_ROOT = SCRIPT_DIR.parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from table_gen.engine.core.gen_types import PortMapping, RouteRecord  # noqa: E402
+from table_gen.engine.config import ROUTE_STEM  # noqa: E402
+from table_gen.engine.core.gen_types import FileFormat, PortMapping, RouteRecord  # noqa: E402
 from table_gen.engine.core.mrt_filter import filter_mrt_routes  # noqa: E402
 from table_gen.engine.utils.route_reader import read_port_map, read_routes  # noqa: E402
-from table_gen.engine.utils.route_writer import FileFormat, save_port_map, save_routes  # noqa: E402
+from table_gen.engine.utils.route_writer import save_port_map, save_routes  # noqa: E402
 
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "build/libs_cpp/lulea_verify/tables"
 
@@ -46,8 +47,8 @@ def write_table_dir(
 ) -> None:
     target_dir.mkdir(parents=True, exist_ok=True)
 
-    txt_path = target_dir / "routes.txt"
-    bin_path = target_dir / "routes.bin"
+    txt_path = target_dir / f"{ROUTE_STEM}{FileFormat.TEXT.value}"
+    bin_path = target_dir / f"{ROUTE_STEM}{FileFormat.BINARY.value}"
     save_routes(routes, txt_path, file_format=FileFormat.TEXT)
     save_routes(routes, bin_path, file_format=FileFormat.BINARY)
 

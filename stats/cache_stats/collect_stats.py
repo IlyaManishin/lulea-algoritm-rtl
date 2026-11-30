@@ -31,7 +31,7 @@ class TableStats(NamedTuple):
 
 def write_jobs(sampled: Path, jobs: Path) -> list[Path]:
     """List sampled tables and write their absolute paths in cache_gen TSV format."""
-    tables = sorted(sampled.glob("*/*/*/seed_*/routes.txt"))
+    tables = sorted(sampled.glob("*/*/*/seed_*/routes.bin"))
     if not tables:
         raise ValueError(f"No sampled tables found in {sampled}")
 

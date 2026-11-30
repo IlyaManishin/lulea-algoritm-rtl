@@ -23,7 +23,7 @@ The toolchain employs a two-stage pipeline to convert large binary BGP routing t
         │
         ▼  Stage 2: batch_sample.py (engine/pipeline/sample.py)
 [ tables_build/sampled/<size>/<source>/<stem>/seed_<N>/ ]
-  ├── routes.txt      (Sampled table: compact binary LRB1)
+  ├── routes.bin      (Sampled table: compact binary LRB1)
   └── routes.ports    (Sampled port mapping: compact binary LPB1)
 ```
 
@@ -73,7 +73,7 @@ Samples converted full-tables into multiple fixed-size sub-tables (`1024`, `2048
       └── <source>/
           └── <mrt_stem>/
               └── seed_<N>/
-                  ├── routes.txt      (Binary LRB1)
+                  ├── routes.bin      (Binary LRB1)
                   └── routes.ports    (Binary LPB1)
   ```
 
@@ -177,12 +177,12 @@ Other tools in the repository (e.g. golden models, hardware testbenches, stats s
 
 ```python
 from table_gen.engine.utils.route_reader import read_routes, read_port_map
-from table_gen.engine.utils.route_writer import save_routes, save_port_map, FileFormat
-from table_gen.engine.core.gen_types import RouteRecord, PortMapping
+from table_gen.engine.utils.route_writer import save_routes, save_port_map
+from table_gen.engine.core.gen_types import FileFormat, RouteRecord, PortMapping
 from table_gen.engine.config import PORTS_COUNT_MAX
 
 # Read existing binary or text table:
-routes: list[RouteRecord] = read_routes("tables_build/sampled/1024/.../seed_42/routes.txt")
+routes: list[RouteRecord] = read_routes("tables_build/sampled/1024/.../seed_42/routes.bin")
 print(f"Loaded {len(routes)} routes; first route: {routes[0].prefix} -> port {routes[0].port_id}")
 
 # Save in binary format:

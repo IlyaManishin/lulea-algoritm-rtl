@@ -5,14 +5,16 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from pathlib import Path
 
-from ..config import CONVERT_WORKERS, INFO_FILENAME, PORT_MAP_FILENAME, ROUTE_FILENAME
-from ..core.gen_types import MrtRecord, PortMapping, RouteRecord
+from ..config import CONVERT_WORKERS, INFO_FILENAME, PORT_MAP_FILENAME, ROUTE_STEM
+from ..core.gen_types import FileFormat, MrtRecord, PortMapping, RouteRecord
 from ..core.mrt_reader import MRTParseError, ReaderResponse, parse_mrt_binary
 from ..utils.concurrency import run_in_thread_pool
 from ..utils.port_mapping import map_next_hops_to_ports
 from ..utils.route_writer import save_routes_and_ports
 
 _ARCHIVE_SUFFIXES = (".bz2", ".gz")
+_OUTPUT_FORMAT = FileFormat.TEXT
+_ROUTE_FILENAME = f"{ROUTE_STEM}{_OUTPUT_FORMAT.value}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,7 +66,7 @@ def output_dir_for(entry: MrtFileEntry, output_root: Path) -> Path:
 
 
 def _is_already_converted(out_dir: Path) -> bool:
-    routes_file = out_dir / ROUTE_FILENAME
+    routes_file = out_dir / _ROUTE_FILENAME
     ports_file = out_dir / PORT_MAP_FILENAME
     info_file = out_dir / INFO_FILENAME
     return (
@@ -150,8 +152,9 @@ def convert_mrt_file(
         save_routes_and_ports(
             routes=routes,
             port_map=port_map,
-            routes_path=out_dir / ROUTE_FILENAME,
+            routes_path=out_dir / _ROUTE_FILENAME,
             port_map_path=out_dir / PORT_MAP_FILENAME,
+            file_format=_OUTPUT_FORMAT,
         )
     except Exception as exc:
         return ConvertResult(
