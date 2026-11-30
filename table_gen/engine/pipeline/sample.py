@@ -73,8 +73,14 @@ def compute_sample_count(
 
 
 def _discover_converted_tables(converted_root: Path) -> list[Path]:
-    converted_filename = f"{ROUTE_STEM}{FileFormat.TEXT.value}"
-    return sorted(converted_root.rglob(converted_filename))
+    tables: list[Path] = []
+    for path in converted_root.rglob(f"{ROUTE_STEM}.*"):
+        if not path.is_file():
+            continue
+        if path.name == PORT_MAP_FILENAME or path.name.startswith(f"{PORT_MAP_FILENAME}."):
+            continue
+        tables.append(path)
+    return sorted(tables)
 
 
 def _sample_output_dir(
@@ -111,8 +117,11 @@ def build_sample_plan(
         return SamplePlan()
 
     groups: list[FileSampleGroup] = []
+    planned_dirs: set[Path] = set()
 
     for routes_file in routes_files:
+        if routes_file.parent in planned_dirs:
+            continue
         try:
             total = read_route_count(routes_file)
         except (FileNotFoundError, RouteReadError):
@@ -134,6 +143,7 @@ def build_sample_plan(
                 ))
 
         if tasks:
+            planned_dirs.add(routes_file.parent)
             groups.append(FileSampleGroup(
                 source_path=routes_file,
                 source_label=source_label,

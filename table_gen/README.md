@@ -33,14 +33,14 @@ The toolchain employs a two-stage pipeline to convert large binary BGP routing t
 
 ### Stage 1: Batch Convert (`batch_convert.py`)
 
-Parses raw binary MRT dumps (RouteViews `.bz2`, RIPE RIS `.gz`, or plain MRT) into an intermediate plain-text format.
+Parses raw binary MRT dumps (RouteViews `.bz2`, RIPE RIS `.gz`, or plain MRT) into text files by default. Use `--format binary` to write `routes.bin` and a binary `routes.ports`.
 
 - **Multithreading**: Files are processed concurrently using a thread pool configured via `CONVERT_WORKERS` in `engine/config.py`.
 - **Instant Shutdown on Ctrl+C**: Aborts workers immediately on `KeyboardInterrupt` with clean error code exit (`130`).
 - **Streaming Decompression**: Bypasses temporary disk files completely. Archives are decompressed in-memory on the fly by `bgpkit-parser` in Rust with micro-buffers, preventing RAM exhaustion.
 - **Strict IPv4 & RFC 5549 Filtering**: Automatically drops IPv6 prefixes and IPv4 prefixes carrying RFC 5549 IPv6 next hops (`_is_ipv6_route`), ensuring only valid IPv4 unicast routes enter the pipeline.
 - **Conversion Report (`info.txt`)**: Logs total records scanned, unique IPv4 routes, unique ports, and count of discarded IPv6/duplicate entries.
-- **Idempotent**: Skips archives whose output directory already contains non-empty results unless `--force` is specified.
+- **Idempotent**: Skips archives whose output directory already contains non-empty results for the requested format unless `--force` is specified.
 - **Output Hierarchy**:
   ```
   tables_build/converted/
@@ -52,6 +52,8 @@ Parses raw binary MRT dumps (RouteViews `.bz2`, RIPE RIS `.gz`, or plain MRT) in
   ```
 
 ### Stage 2: Batch Sample (`batch_sample.py`)
+
+The sampler scans for `routes.*` and detects the input format by content. It skips port maps and samples each directory once. If both `routes.bin` and `routes.txt` are present, it tries `routes.bin` first.
 
 Samples converted full-tables into multiple fixed-size sub-tables (`1024`, `2048`, `4096`, `8192`, `16384`) across random seeds.
 
@@ -204,6 +206,9 @@ python table_gen/batch_convert.py
 
 # Specify explicit source and output directories
 python table_gen/batch_convert.py --source /path/to/mrt_dumps --output tables_build/converted
+
+# Write binary routes and port maps
+python table_gen/batch_convert.py --format binary
 
 # Force re-conversion of existing outputs
 python table_gen/batch_convert.py --force

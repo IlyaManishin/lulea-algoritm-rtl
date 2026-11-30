@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from engine.config import CONVERTED_DIR, MRT_SOURCE_DIR
+from engine.core.gen_types import FileFormat
 from engine.pipeline.convert import (
     ConvertResult,
     ConvertStatus,
@@ -30,6 +31,12 @@ def _parse_args() -> argparse.Namespace:
         type=Path,
         default=CONVERTED_DIR,
         help=f"Output root directory (default: {CONVERTED_DIR})",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("text", "binary"),
+        default="text",
+        help="Output format for routes and port maps (default: text)",
     )
     parser.add_argument(
         "--force",
@@ -69,6 +76,7 @@ def main() -> None:
     convert_results: Iterator[ConvertResult] = convert_all(
         entries=entries,
         output_root=output,
+        file_format=FileFormat[args.format.upper()],
         force=args.force,
     )
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from pathlib import Path
 
-from ..config import CONVERT_WORKERS, INFO_FILENAME, PORT_MAP_FILENAME, ROUTE_STEM
+from ..config import CONVERT_WORKERS, INFO_FILENAME, MAGIC_PORT_BIN, PORT_MAP_FILENAME, ROUTE_STEM
 from ..core.gen_types import FileFormat, MrtRecord, PortMapping, RouteRecord
 from ..core.mrt_reader import MRTParseError, ReaderResponse, parse_mrt_binary
 from ..utils.concurrency import run_in_thread_pool
@@ -13,8 +13,6 @@ from ..utils.port_mapping import map_next_hops_to_ports
 from ..utils.route_writer import save_routes_and_ports
 
 _ARCHIVE_SUFFIXES = (".bz2", ".gz")
-_OUTPUT_FORMAT = FileFormat.TEXT
-_ROUTE_FILENAME = f"{ROUTE_STEM}{_OUTPUT_FORMAT.value}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,18 +63,24 @@ def output_dir_for(entry: MrtFileEntry, output_root: Path) -> Path:
     return output_root / entry.rel_parent / entry.stem
 
 
-def _is_already_converted(out_dir: Path) -> bool:
-    routes_file = out_dir / _ROUTE_FILENAME
+def _is_already_converted(routes_file: Path, file_format: FileFormat) -> bool:
+    out_dir = routes_file.parent
     ports_file = out_dir / PORT_MAP_FILENAME
     info_file = out_dir / INFO_FILENAME
-    return (
+    if not (
         routes_file.exists()
         and routes_file.stat().st_size > 0
         and ports_file.exists()
         and ports_file.stat().st_size > 0
         and info_file.exists()
         and info_file.stat().st_size > 0
-    )
+    ):
+        return False
+
+    # Both route formats share the same port map filename.
+    with ports_file.open("rb") as stream:
+        binary_ports = stream.read(len(MAGIC_PORT_BIN)) == MAGIC_PORT_BIN
+    return binary_ports == (file_format == FileFormat.BINARY)
 
 
 def _save_convert_info(
@@ -99,6 +103,7 @@ def convert_mrt_file(
     entry: MrtFileEntry,
     output_root: Path,
     *,
+    file_format: FileFormat = FileFormat.TEXT,
     force: bool = False,
 ) -> ConvertResult:
     """
@@ -107,8 +112,9 @@ def convert_mrt_file(
     Streaming reads .bz2 and .gz directly without temp files on disk/RAM.
     """
     out_dir = output_dir_for(entry, output_root)
+    routes_file = out_dir / f"{ROUTE_STEM}{file_format.value}"
 
-    if not force and _is_already_converted(out_dir):
+    if not force and _is_already_converted(routes_file, file_format):
         return ConvertResult(entry=entry, status=ConvertStatus.SKIPPED)
 
     label = entry.rel_parent / entry.path.name
@@ -152,9 +158,9 @@ def convert_mrt_file(
         save_routes_and_ports(
             routes=routes,
             port_map=port_map,
-            routes_path=out_dir / _ROUTE_FILENAME,
+            routes_path=routes_file,
             port_map_path=out_dir / PORT_MAP_FILENAME,
-            file_format=_OUTPUT_FORMAT,
+            file_format=file_format,
         )
     except Exception as exc:
         return ConvertResult(
@@ -177,11 +183,12 @@ def convert_all(
     entries: Sequence[MrtFileEntry],
     output_root: Path,
     *,
+    file_format: FileFormat = FileFormat.TEXT,
     force: bool = False,
     max_workers: int = CONVERT_WORKERS,
 ) -> Iterator[ConvertResult]:
     """Iterate over all MRT entries in parallel and yield conversion results."""
     def _worker(entry: MrtFileEntry) -> ConvertResult:
-        return convert_mrt_file(entry, output_root, force=force)
+        return convert_mrt_file(entry, output_root, file_format=file_format, force=force)
 
     yield from run_in_thread_pool(_worker, entries, max_workers=max_workers)
