@@ -3,7 +3,6 @@
 import os
 import socket
 import struct
-from enum import Enum, auto
 from pathlib import Path
 
 from ..config import (
@@ -17,14 +16,10 @@ from ..config import (
     ROUTE_COUNT_FORMAT
 )
 from ..core.gen_types import PortMapping, RouteRecord
+from ..core.gen_types import FileFormat as FileFormat
 
 _ROUTE_PACKER = struct.Struct(ROUTE_STRUCT_FORMAT)
 _PORT_PACKER = struct.Struct(PORT_STRUCT_FORMAT)
-
-
-class FileFormat(Enum):
-    TEXT = auto()
-    BINARY = auto()
 
 
 def _ensure_parent(filepath: Path) -> None:
@@ -91,7 +86,7 @@ def save_routes(
     output_path: str | Path,
     file_format: FileFormat = FileFormat.TEXT,
 ) -> None:
-    """Write route table in text or binary format."""
+    """Write a route table in the selected format to the supplied path."""
     filepath = Path(output_path)
     _ensure_parent(filepath)
 

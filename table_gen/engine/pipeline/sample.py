@@ -4,12 +4,15 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from pathlib import Path
 
-from ..config import PORT_MAP_FILENAME, ROUTE_FILENAME, SAMPLE_WORKERS
-from ..core.gen_types import PortMapping, RouteRecord
+from ..config import PORT_MAP_FILENAME, ROUTE_STEM, SAMPLE_WORKERS
+from ..core.gen_types import FileFormat, PortMapping, RouteRecord
 from ..core.mrt_filter import filter_mrt_routes
 from ..utils.concurrency import run_in_fork_process_pool
 from ..utils.route_reader import RouteReadError, read_port_map, read_route_count, read_routes
-from ..utils.route_writer import FileFormat, save_routes_and_ports
+from ..utils.route_writer import save_routes_and_ports
+
+_OUTPUT_FORMAT = FileFormat.BINARY
+_ROUTE_FILENAME = f"{ROUTE_STEM}{_OUTPUT_FORMAT.value}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,7 +73,14 @@ def compute_sample_count(
 
 
 def _discover_converted_tables(converted_root: Path) -> list[Path]:
-    return sorted(converted_root.rglob(ROUTE_FILENAME))
+    tables: list[Path] = []
+    for path in converted_root.rglob(f"{ROUTE_STEM}.*"):
+        if not path.is_file():
+            continue
+        if path.name == PORT_MAP_FILENAME or path.name.startswith(f"{PORT_MAP_FILENAME}."):
+            continue
+        tables.append(path)
+    return sorted(tables)
 
 
 def _sample_output_dir(
@@ -85,7 +95,7 @@ def _sample_output_dir(
 
 
 def _is_already_sampled(out_dir: Path) -> bool:
-    routes_file = out_dir / ROUTE_FILENAME
+    routes_file = out_dir / _ROUTE_FILENAME
     ports_file = out_dir / PORT_MAP_FILENAME
     return (
         routes_file.exists()
@@ -107,8 +117,11 @@ def build_sample_plan(
         return SamplePlan()
 
     groups: list[FileSampleGroup] = []
+    planned_dirs: set[Path] = set()
 
     for routes_file in routes_files:
+        if routes_file.parent in planned_dirs:
+            continue
         try:
             total = read_route_count(routes_file)
         except (FileNotFoundError, RouteReadError):
@@ -130,6 +143,7 @@ def build_sample_plan(
                 ))
 
         if tasks:
+            planned_dirs.add(routes_file.parent)
             groups.append(FileSampleGroup(
                 source_path=routes_file,
                 source_label=source_label,
@@ -174,9 +188,9 @@ def _execute_sample_worker_task(args: tuple[SingleSampleTask, bool]) -> SampleRe
         save_routes_and_ports(
             routes=sampled,
             port_map=sample_port_map,
-            routes_path=task.output_dir / ROUTE_FILENAME,
+            routes_path=task.output_dir / _ROUTE_FILENAME,
             port_map_path=task.output_dir / PORT_MAP_FILENAME,
-            file_format=FileFormat.BINARY,
+            file_format=_OUTPUT_FORMAT,
         )
     except OSError as exc:
         return SampleResult(

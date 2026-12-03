@@ -1,8 +1,14 @@
 import socket
 import struct
 from dataclasses import dataclass
+from enum import Enum
 
 type PortMapping = dict[int, str]
+
+
+class FileFormat(Enum):
+    TEXT = ".txt"
+    BINARY = ".bin"
 
 
 @dataclass(frozen=True, slots=True)

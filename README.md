@@ -27,3 +27,25 @@ The last command runs both lint targets and keeps checking if one fails.
 `lint-cppcheck` and `lint-clang-tidy` each run one tool across both components.
 `lint-libs-cpp` runs `cppcheck` across `libs_cpp/` and `clang-tidy` on `lulea_common`.
 Use `lulea_builder` or `lulea_model` to build just the CLI or the C library.
+
+## Generate RTL memory images
+
+Set `MRT_SOURCE_DIR` in `.env` or pass it to Make. The editable paths are
+at the top of `Makefile`.
+
+| Command | Output |
+| --- | --- |
+| `make` or `make all` | Convert and sample routes, then generate the RTL memory images. |
+| `make rtl-mem` | Build `lulea_builder` and generate the nine `.mem` files in `rtl/mem/`. |
+| `make tables` | Convert MRT dumps, then sample the converted tables. |
+| `make convert` | Convert MRT dumps into `tables_build/converted/`. |
+| `make sample` | Sample the converted tables into `tables_build/sampled/`. |
+
+`rtl-mem` uses the 9,216-route RouteViews sample at `seed_58` by default.
+Set `ROUTE_TABLE` to select a different LRB1 file. The conversion checks
+the size of each bank against the RTL configuration before publishing the
+Vivado images.
+
+```sh
+make all MRT_SOURCE_DIR=/path/to/mrt_dumps ROUTE_TABLE=/path/to/sampled/routes.bin
+```

@@ -1,7 +1,8 @@
 import argparse
 from pathlib import Path
 
-from engine.config import BUILD_DIR, ROUTE_COUNT, GeneratorType
+from engine.config import BUILD_DIR, ROUTE_COUNT, ROUTE_STEM, GeneratorType
+from engine.core.gen_types import FileFormat
 from engine.core.mrt_reader import MRTFileType
 from engine.pipeline.route_table_gen import generate_route_table
 
@@ -23,8 +24,8 @@ def parse_args() -> argparse.Namespace:
         "-o",
         "--output",
         type=Path,
-        default=BUILD_DIR / "routes.txt",
-        help="Path to save generated route table",
+        default=BUILD_DIR / f"{ROUTE_STEM}{FileFormat.TEXT.value}",
+        help="Output path for the generated route table",
     )
     parser.add_argument(
         "-i",

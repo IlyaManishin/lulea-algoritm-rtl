@@ -31,7 +31,7 @@ SAMPLE_WORKERS: int = 6
 # Across independent seeds, this statistically samples ~63.2% unique routes.
 SAMPLE_FILL_COEFF: float = 1.0
 
-ROUTE_FILENAME = "routes.txt"
+ROUTE_STEM = "routes"
 PORT_MAP_FILENAME = "routes.ports"
 INFO_FILENAME = "info.txt"
 

@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| **Input** | IPv4 prefixes and 8-bit output ports in [LRB1 format](../table_gen/readme.md#binary-routes-lrb1) |
+| **Input** | IPv4 prefixes and 8-bit output ports in [LRB1 format](../table_gen/README.md#binary-routes-lrb1) |
 | **Address split** | L1 `ip[31:14]` · L2 `ip[13:8]` · L3 `ip[7:0]` |
 | **Output** | Nine binary files, three per level |
 | **Verification** | Tree and cache lookups checked against a linear longest-prefix-match reference |

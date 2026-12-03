@@ -23,7 +23,7 @@ The toolchain employs a two-stage pipeline to convert large binary BGP routing t
         │
         ▼  Stage 2: batch_sample.py (engine/pipeline/sample.py)
 [ tables_build/sampled/<size>/<source>/<stem>/seed_<N>/ ]
-  ├── routes.txt      (Sampled table: compact binary LRB1)
+  ├── routes.bin      (Sampled table: compact binary LRB1)
   └── routes.ports    (Sampled port mapping: compact binary LPB1)
 ```
 
@@ -33,14 +33,14 @@ The toolchain employs a two-stage pipeline to convert large binary BGP routing t
 
 ### Stage 1: Batch Convert (`batch_convert.py`)
 
-Parses raw binary MRT dumps (RouteViews `.bz2`, RIPE RIS `.gz`, or plain MRT) into an intermediate plain-text format.
+Parses raw binary MRT dumps (RouteViews `.bz2`, RIPE RIS `.gz`, or plain MRT) into text files by default. Use `--format binary` to write `routes.bin` and a binary `routes.ports`.
 
 - **Multithreading**: Files are processed concurrently using a thread pool configured via `CONVERT_WORKERS` in `engine/config.py`.
 - **Instant Shutdown on Ctrl+C**: Aborts workers immediately on `KeyboardInterrupt` with clean error code exit (`130`).
 - **Streaming Decompression**: Bypasses temporary disk files completely. Archives are decompressed in-memory on the fly by `bgpkit-parser` in Rust with micro-buffers, preventing RAM exhaustion.
 - **Strict IPv4 & RFC 5549 Filtering**: Automatically drops IPv6 prefixes and IPv4 prefixes carrying RFC 5549 IPv6 next hops (`_is_ipv6_route`), ensuring only valid IPv4 unicast routes enter the pipeline.
 - **Conversion Report (`info.txt`)**: Logs total records scanned, unique IPv4 routes, unique ports, and count of discarded IPv6/duplicate entries.
-- **Idempotent**: Skips archives whose output directory already contains non-empty results unless `--force` is specified.
+- **Idempotent**: Skips archives whose output directory already contains non-empty results for the requested format unless `--force` is specified.
 - **Output Hierarchy**:
   ```
   tables_build/converted/
@@ -52,6 +52,8 @@ Parses raw binary MRT dumps (RouteViews `.bz2`, RIPE RIS `.gz`, or plain MRT) in
   ```
 
 ### Stage 2: Batch Sample (`batch_sample.py`)
+
+The sampler scans for `routes.*` and detects the input format by content. It skips port maps and samples each directory once. If both `routes.bin` and `routes.txt` are present, it tries `routes.bin` first.
 
 Samples converted full-tables into multiple fixed-size sub-tables (`1024`, `2048`, `4096`, `8192`, `16384`) across random seeds.
 
@@ -73,7 +75,7 @@ Samples converted full-tables into multiple fixed-size sub-tables (`1024`, `2048
       └── <source>/
           └── <mrt_stem>/
               └── seed_<N>/
-                  ├── routes.txt      (Binary LRB1)
+                  ├── routes.bin      (Binary LRB1)
                   └── routes.ports    (Binary LPB1)
   ```
 
@@ -177,12 +179,12 @@ Other tools in the repository (e.g. golden models, hardware testbenches, stats s
 
 ```python
 from table_gen.engine.utils.route_reader import read_routes, read_port_map
-from table_gen.engine.utils.route_writer import save_routes, save_port_map, FileFormat
-from table_gen.engine.core.gen_types import RouteRecord, PortMapping
+from table_gen.engine.utils.route_writer import save_routes, save_port_map
+from table_gen.engine.core.gen_types import FileFormat, RouteRecord, PortMapping
 from table_gen.engine.config import PORTS_COUNT_MAX
 
 # Read existing binary or text table:
-routes: list[RouteRecord] = read_routes("tables_build/sampled/1024/.../seed_42/routes.txt")
+routes: list[RouteRecord] = read_routes("tables_build/sampled/1024/.../seed_42/routes.bin")
 print(f"Loaded {len(routes)} routes; first route: {routes[0].prefix} -> port {routes[0].port_id}")
 
 # Save in binary format:
@@ -204,6 +206,9 @@ python table_gen/batch_convert.py
 
 # Specify explicit source and output directories
 python table_gen/batch_convert.py --source /path/to/mrt_dumps --output tables_build/converted
+
+# Write binary routes and port maps
+python table_gen/batch_convert.py --format binary
 
 # Force re-conversion of existing outputs
 python table_gen/batch_convert.py --force
