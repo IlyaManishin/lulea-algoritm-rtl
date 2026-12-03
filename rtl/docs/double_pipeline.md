@@ -26,3 +26,7 @@ The double pipeline increases peak throughput by 96.6%. During synthesis, Vivado
 ## Board top
 
 The current top with folded outputs completed routing at 5.75 ns (173.9 MHz) with +0.096 ns setup WNS and +0.025 ns hold WHS. It uses 84 of 106 I/O pins and all 50 BRAM tiles. The folded outputs retain the double pipeline's BRAM count of 49 RAMB36E1 and 2 RAMB18E1 after synthesis. At that clock the two internal pipelines produce up to 347.83 MB/s (2.783 Gbit/s), with 74.75 ns latency.
+
+### Best post-route result
+
+The board top reached **187.97 MHz (5.32 ns)** in post-route static timing analysis. At this frequency, pipeline latency is **13 clock cycles (69.16 ns)** from input sampling to result. In Vivado 2026.1, the design was synthesized and implemented for the `xc7a35tcpg236-1` with a 5.30 ns clock constraint, using `Flow_PerfOptimized_high` for synthesis and `Performance_ExploreWithRemap` with post-route physical optimization for implementation. The shortest passing period was verified on the routed checkpoint in 10 ps steps.
